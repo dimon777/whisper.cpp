@@ -340,6 +340,33 @@ cmake -B build -DGGML_VULKAN=1
 cmake --build build -j --config Release
 ```
 
+## Vulkan GPU support with custom Vulkan SDK on Debian/Ubuntu
+Install dependencies:
+```
+sudo apt install libavcodec-dev libavformat-dev libavutil-dev libvulkan-dev glslang-tools spirv-tools libsdl2-dev
+```
+
+Download and extract Vulkan SDK:
+```
+mkdir -p ~/sdk/vulkan
+wget https://sdk.lunarg.com/sdk/download/latest/linux/vulkan-sdk.tar.xz -O ~/tmp/vulkan-sdk.tar.xz
+tar -xf ~/tmp/vulkan-sdk.tar.xz -C ~/sdk/vulkan
+```
+Source the Vulkan SDK environment and build `whisper.cpp` with Vulkan support
+```
+source ~/sdk/vulkan/1.4.341.1/setup-env.sh
+cmake -B build \
+  -DGGML_VULKAN=1 \
+  -DWHISPER_FFMPEG=ON \
+  -DWHISPER_SDL2=ON \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DWHISPER_BUILD_EXAMPLES=yes \
+  -DVULKAN_HPP_INCLUDE_DIRS=$VULKAN_SDK/include \
+  -DCMAKE_CXX_FLAGS="-I$VULKAN_SDK/include"
+
+cmake --build build -j --config Release
+```
+
 ## BLAS CPU support via OpenBLAS
 
 Encoder processing can be accelerated on the CPU via OpenBLAS.
